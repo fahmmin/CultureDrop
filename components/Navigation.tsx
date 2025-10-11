@@ -16,7 +16,7 @@ export function Navigation() {
         { href: '/create', label: 'Create', icon: PlusCircle },
         { href: '/map', label: 'Map', icon: Map },
         { href: '/top', label: 'Top', icon: Trophy },
-        { href: '/sites', label: 'Sites', icon: Globe },
+        { href: '/articles', label: 'Articles', icon: Globe },
     ];
 
     return (

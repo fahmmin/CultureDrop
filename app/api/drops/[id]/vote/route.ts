@@ -77,11 +77,36 @@ export async function POST(
         }
 
         drop.voteCount += 1;
-        drop.hypeScore = computeHype({
+
+        // Calculate base hype
+        const baseHype = computeHype({
             upvotes: drop.voteCount,
             uniqueCommenters: drop.uniqueCommenters,
             createdAt: drop.createdAt,
         });
+
+        // Apply location impact from articles (if any)
+        const Article = (await import('@/models/Article')).default;
+        const { calculateLocationImpact } = await import('@/lib/hypeImpact');
+
+        const articles = await Article.find({
+            isActive: true,
+            'linkedLocation.coordinates': { $exists: true },
+        }).lean();
+
+        const locationImpact = calculateLocationImpact(
+            drop.location.coordinates,
+            articles as Array<{
+                impactTag: 'good' | 'bad' | 'worse';
+                impactMultiplier: number;
+                linkedLocation?: {
+                    coordinates?: [number, number];
+                    radius?: number;
+                };
+            }>
+        );
+
+        drop.hypeScore = baseHype * locationImpact;
 
         await drop.save();
 
