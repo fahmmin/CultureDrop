@@ -70,7 +70,6 @@ Culture Drops is a **decentralized social platform** that combines the best of W
 
 - **Culture Drops**: Share places with permanent Walrus storage
 - **Articles**: Create location-impacting stories with GOOD/BAD/WORSE effects
-- **Walrus Sites**: Publish HTML/JSON content permanently
 - **Friends & Circles**: Secure wallet-to-wallet social connections
 
 ### **🎨 NFT Marketplace**
