@@ -11,7 +11,7 @@ const ConversationSchema = new Schema({
     participants: [{ type: String }], // Wallet addresses
 
     // For circle chats
-    circleId: { type: String, index: true },
+    circleId: { type: String },
 
     // Conversation metadata
     name: { type: String }, // For group chats

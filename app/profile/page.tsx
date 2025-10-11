@@ -7,10 +7,40 @@ import { DropCard } from '@/components/DropCard';
 import { ArticleCard } from '@/components/ArticleCard';
 import { User, Heart, FileText, Flame, Loader2, Activity } from 'lucide-react';
 
+interface Drop {
+    _id: string;
+    title: string;
+    city: string;
+    country: string;
+    media: {
+        url: string;
+    };
+    voteCount: number;
+    uniqueCommenters: number;
+    hypeScore: number;
+    createdAt: string;
+}
+
+interface Article {
+    _id: string;
+    title: string;
+    thumbnailBlob: {
+        url: string;
+    };
+    impactTag: 'good' | 'bad' | 'worse';
+    linkedLocation?: {
+        city?: string;
+        country?: string;
+    };
+    verifyCount: number;
+    viewCount: number;
+    createdAt: string;
+}
+
 interface ProfileData {
     wallet: string;
-    drops: Array<Record<string, unknown>>;
-    articles: Array<Record<string, unknown>>;
+    drops: Drop[];
+    articles: Article[];
     stats: {
         totalDrops: number;
         totalArticles: number;
@@ -25,7 +55,7 @@ export default function ProfilePage() {
     const [profile, setProfile] = useState<ProfileData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<'drops' | 'articles' | 'activity'>('drops');
-    const [friendActivity, setFriendActivity] = useState<Array<Record<string, unknown>>>([]);
+    const [friendActivity, setFriendActivity] = useState<Array<(Drop | Article) & { type: string }>>([]);
 
     useEffect(() => {
         const loadData = async () => {
@@ -145,8 +175,8 @@ export default function ProfilePage() {
                     <button
                         onClick={() => setActiveTab('drops')}
                         className={`px-6 py-3 rounded-md font-neuebit transition-all ${activeTab === 'drops'
-                                ? 'bg-[#97F0E5] text-[#0C0F1D]'
-                                : 'bg-[#97F0E5]/20 text-[#F7F7F7] hover:bg-[#97F0E5]/40'
+                            ? 'bg-[#97F0E5] text-[#0C0F1D]'
+                            : 'bg-[#97F0E5]/20 text-[#F7F7F7] hover:bg-[#97F0E5]/40'
                             }`}
                     >
                         MY DROPS ({profile?.stats.totalDrops || 0})
@@ -154,8 +184,8 @@ export default function ProfilePage() {
                     <button
                         onClick={() => setActiveTab('articles')}
                         className={`px-6 py-3 rounded-md font-neuebit transition-all ${activeTab === 'articles'
-                                ? 'bg-[#C684F6] text-[#0C0F1D]'
-                                : 'bg-[#C684F6]/20 text-[#F7F7F7] hover:bg-[#C684F6]/40'
+                            ? 'bg-[#C684F6] text-[#0C0F1D]'
+                            : 'bg-[#C684F6]/20 text-[#F7F7F7] hover:bg-[#C684F6]/40'
                             }`}
                     >
                         MY ARTICLES ({profile?.stats.totalArticles || 0})
@@ -163,8 +193,8 @@ export default function ProfilePage() {
                     <button
                         onClick={() => setActiveTab('activity')}
                         className={`px-6 py-3 rounded-md font-neuebit transition-all ${activeTab === 'activity'
-                                ? 'bg-[#FFA500] text-[#0C0F1D]'
-                                : 'bg-[#FFA500]/20 text-[#F7F7F7] hover:bg-[#FFA500]/40'
+                            ? 'bg-[#FFA500] text-[#0C0F1D]'
+                            : 'bg-[#FFA500]/20 text-[#F7F7F7] hover:bg-[#FFA500]/40'
                             }`}
                     >
                         FRIENDS ACTIVITY
@@ -239,32 +269,34 @@ export default function ProfilePage() {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {friendActivity.map((item) => {
                                             if (item.type === 'drop') {
+                                                const drop = item as Drop & { type: string };
                                                 return (
                                                     <DropCard
-                                                        key={item._id}
-                                                        id={item._id}
-                                                        title={item.title}
-                                                        city={item.city}
-                                                        country={item.country}
-                                                        imageUrl={item.media.url}
-                                                        createdAt={item.createdAt}
-                                                        voteCount={item.voteCount}
-                                                        uniqueCommenters={item.uniqueCommenters}
-                                                        hypeScore={item.hypeScore}
+                                                        key={drop._id}
+                                                        id={drop._id}
+                                                        title={drop.title}
+                                                        city={drop.city}
+                                                        country={drop.country}
+                                                        imageUrl={drop.media.url}
+                                                        createdAt={drop.createdAt}
+                                                        voteCount={drop.voteCount}
+                                                        uniqueCommenters={drop.uniqueCommenters}
+                                                        hypeScore={drop.hypeScore}
                                                     />
                                                 );
                                             } else {
+                                                const article = item as Article & { type: string };
                                                 return (
                                                     <ArticleCard
-                                                        key={item._id}
-                                                        id={item._id}
-                                                        title={item.title}
-                                                        thumbnailUrl={item.thumbnailBlob.url}
-                                                        impactTag={item.impactTag}
-                                                        linkedLocation={item.linkedLocation}
-                                                        verifyCount={item.verifyCount}
-                                                        viewCount={item.viewCount}
-                                                        createdAt={item.createdAt}
+                                                        key={article._id}
+                                                        id={article._id}
+                                                        title={article.title}
+                                                        thumbnailUrl={article.thumbnailBlob.url}
+                                                        impactTag={article.impactTag}
+                                                        linkedLocation={article.linkedLocation}
+                                                        verifyCount={article.verifyCount}
+                                                        viewCount={article.viewCount}
+                                                        createdAt={article.createdAt}
                                                     />
                                                 );
                                             }

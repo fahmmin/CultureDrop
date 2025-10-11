@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useCurrentAccount } from '@mysten/dapp-kit';
 import { AnimationBackground } from '@/components/AnimationBackground';
@@ -36,7 +36,7 @@ interface Message {
     createdAt: string;
 }
 
-export default function ChatPage() {
+function ChatPageContent() {
     const searchParams = useSearchParams();
     const account = useCurrentAccount();
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -242,8 +242,8 @@ export default function ChatPage() {
                                             fetchMessages(conv._id);
                                         }}
                                         className={`w-full text-left p-3 rounded-md transition-all ${selectedConversation?._id === conv._id
-                                                ? 'bg-[#97F0E5]/20 border-2 border-[#97F0E5]'
-                                                : 'bg-[#090e1d] border-2 border-transparent hover:border-[#97F0E5]/30'
+                                            ? 'bg-[#97F0E5]/20 border-2 border-[#97F0E5]'
+                                            : 'bg-[#090e1d] border-2 border-transparent hover:border-[#97F0E5]/30'
                                             }`}
                                     >
                                         <div className="flex items-center gap-2 mb-1">
@@ -307,8 +307,8 @@ export default function ChatPage() {
                                                     >
                                                         <div
                                                             className={`max-w-[70%] ${isOwnMessage
-                                                                    ? 'bg-[#97F0E5] text-[#0C0F1D]'
-                                                                    : 'bg-[#090e1d] text-[#F7F7F7] border-2 border-[#97F0E5]/30'
+                                                                ? 'bg-[#97F0E5] text-[#0C0F1D]'
+                                                                : 'bg-[#090e1d] text-[#F7F7F7] border-2 border-[#97F0E5]/30'
                                                                 } rounded-lg p-3`}
                                                         >
                                                             {!isOwnMessage && (
@@ -320,8 +320,8 @@ export default function ChatPage() {
                                                             <p className="break-words">{msg.content}</p>
                                                             <p
                                                                 className={`text-xs mt-1 ${isOwnMessage
-                                                                        ? 'text-[#0C0F1D]/70'
-                                                                        : 'text-[#F7F7F7]/50'
+                                                                    ? 'text-[#0C0F1D]/70'
+                                                                    : 'text-[#F7F7F7]/50'
                                                                     }`}
                                                             >
                                                                 {formatDistanceToNow(new Date(msg.createdAt), {
@@ -352,8 +352,8 @@ export default function ChatPage() {
                                             type="submit"
                                             disabled={isSending || !messageText.trim()}
                                             className={`px-6 py-3 rounded-md font-neuebit transition-all ${isSending || !messageText.trim()
-                                                    ? 'bg-[#97F0E5]/20 text-[#F7F7F7]/50 cursor-not-allowed'
-                                                    : 'bg-[#97F0E5] hover:bg-[#97F0E5]/80 text-[#0C0F1D]'
+                                                ? 'bg-[#97F0E5]/20 text-[#F7F7F7]/50 cursor-not-allowed'
+                                                : 'bg-[#97F0E5] hover:bg-[#97F0E5]/80 text-[#0C0F1D]'
                                                 }`}
                                         >
                                             <Send size={20} />
@@ -377,6 +377,22 @@ export default function ChatPage() {
                 </p>
             </main>
         </div>
+    );
+}
+
+export default function ChatPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex flex-col items-center justify-center w-full min-h-[600px]">
+                    <AnimationBackground />
+                    <Loader2 size={48} className="text-[#97F0E5] animate-spin mb-4" />
+                    <p className="text-[#F7F7F7]/70">Loading chat...</p>
+                </div>
+            }
+        >
+            <ChatPageContent />
+        </Suspense>
     );
 }
 
