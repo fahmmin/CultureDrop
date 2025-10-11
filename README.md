@@ -10,6 +10,9 @@
 > **A revolutionary social platform where every place shared becomes a permanent piece of blockchain history, every vote is cryptographically secured, and every story can evolve into valuable NFTs.**
 
 ---
+Developed During Syntax Error 2025 hackathon
+
+
 
 ## 🚀 **Project Overview**
 
