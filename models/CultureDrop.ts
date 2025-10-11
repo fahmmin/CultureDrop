@@ -53,10 +53,13 @@ const CultureDropSchema = new Schema({
 
     // NFT metadata (v4 - optional)
     nft: {
-        chain: { type: String },
-        contract: { type: String },
-        tokenId: { type: String },
-        tokenURI: { type: String },
+        objectId: { type: String },      // Sui NFT object ID
+        packageId: { type: String },     // Contract package ID
+        marketplaceId: { type: String }, // Marketplace object ID
+        mintedAt: { type: Date },        // When NFT was minted
+        mintedBy: { type: String },      // Wallet that minted
+        txDigest: { type: String },      // Transaction hash
+        isMinted: { type: Boolean, default: false },
     },
 
     createdAt: { type: Date, default: () => new Date() },
@@ -102,10 +105,13 @@ export interface ICultureDrop extends Document {
         endEpoch?: number;
     };
     nft?: {
-        chain?: string;
-        contract?: string;
-        tokenId?: string;
-        tokenURI?: string;
+        objectId?: string;
+        packageId?: string;
+        marketplaceId?: string;
+        mintedAt?: Date;
+        mintedBy?: string;
+        txDigest?: string;
+        isMinted?: boolean;
     };
     createdAt: Date;
 }
