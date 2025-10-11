@@ -9,12 +9,15 @@ import { CommentSection } from '@/components/CommentSection';
 import { WalrusBadge } from '@/components/WalrusBadge';
 import { NFTBadge } from '@/components/NFTBadge';
 import { useCurrentAccount, useSignAndExecuteTransaction } from '@mysten/dapp-kit';
-import { MapPin, Calendar, Loader2, Flame, Sparkles } from 'lucide-react';
+import { MapPin, Calendar, Loader2, Flame, Sparkles, DollarSign } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import {
     buildMintDropNFTTransaction,
+    buildBuyNFTTransaction,
     extractNFTObjectId,
+    calculateCurrentPrice,
+    mistToSUI,
     CULTURE_DROPS_PACKAGE_ID
 } from '@/lib/suiContract';
 
@@ -65,6 +68,14 @@ export default function DropDetailPage() {
     const [isMinting, setIsMinting] = useState(false);
     const [showManualInput, setShowManualInput] = useState(false);
     const [manualNftId, setManualNftId] = useState('');
+    const [showPriceInput, setShowPriceInput] = useState(false);
+    const [basePrice, setBasePrice] = useState('0');
+    const [nftOnChainData, setNftOnChainData] = useState<{
+        forSale: boolean;
+        currentPrice: number;
+        basePrice: number;
+    } | null>(null);
+    const [isBuying, setIsBuying] = useState(false);
 
     useEffect(() => {
         const fetchDrop = async () => {
@@ -74,6 +85,11 @@ export default function DropDetailPage() {
                 if (data.ok) {
                     setDrop(data.data.drop);
                     setComments(data.data.comments);
+
+                    // Fetch NFT on-chain data if minted
+                    if (data.data.drop.nft?.isMinted && data.data.drop.nft?.objectId) {
+                        fetchNFTData(data.data.drop.nft.objectId);
+                    }
                 }
             } catch (error) {
                 console.error('Failed to fetch drop:', error);
@@ -84,6 +100,18 @@ export default function DropDetailPage() {
 
         fetchDrop();
     }, [dropId]);
+
+    const fetchNFTData = async (objectId: string) => {
+        try {
+            const response = await fetch(`/api/nft/${objectId}`);
+            const data = await response.json();
+            if (data.ok) {
+                setNftOnChainData(data.data.fields);
+            }
+        } catch (error) {
+            console.error('Failed to fetch NFT on-chain data:', error);
+        }
+    };
 
     const handleMintNFT = async () => {
         if (!account) {
@@ -102,6 +130,13 @@ export default function DropDetailPage() {
         const toastId = toast.loading('Preparing NFT transaction...');
 
         try {
+            // Verify user is the creator
+            if (account.address.toLowerCase() !== drop.creatorWallet.toLowerCase()) {
+                toast.error('Only the drop creator can mint this as an NFT');
+                setIsMinting(false);
+                return;
+            }
+
             // Build transaction with full drop data
             const tx = buildMintDropNFTTransaction({
                 title: drop.title,
@@ -116,6 +151,8 @@ export default function DropDetailPage() {
                 hypeScore: drop.hypeScore,
                 voteCount: drop.voteCount,
                 commentCount: drop.uniqueCommenters,
+                basePrice: parseFloat(basePrice) || 0, // Creator-set base price
+                creatorWallet: drop.creatorWallet, // Pass creator wallet
             });
 
             toast.loading('Sign transaction in your wallet...', { id: toastId });
@@ -322,9 +359,92 @@ export default function DropDetailPage() {
                             }}
                         />
 
-                        {/* Mint as NFT Button */}
-                        {!drop.nft?.isMinted && (
+                        {/* Buy NFT Button - Show to non-owners when for sale */}
+                        {drop.nft?.isMinted && nftOnChainData?.forSale && account && account.address.toLowerCase() !== drop.creatorWallet.toLowerCase() && (
+                            <button
+                                onClick={async () => {
+                                    if (!account) return;
+                                    setIsBuying(true);
+                                    const toastId = toast.loading('Preparing purchase...');
+
+                                    try {
+                                        const priceInSUI = mistToSUI(nftOnChainData.currentPrice);
+                                        const tx = buildBuyNFTTransaction(drop.nft!.objectId, priceInSUI);
+
+                                        toast.loading('Sign purchase transaction...', { id: toastId });
+
+                                        await signAndExecuteTransaction({
+                                            transaction: tx,
+                                        });
+
+                                        toast.success(`NFT purchased for ${priceInSUI.toFixed(2)} SUI! 🎉`, { id: toastId });
+
+                                        // Refresh NFT data
+                                        fetchNFTData(drop.nft!.objectId);
+                                    } catch (error) {
+                                        console.error('Purchase error:', error);
+                                        toast.error('Failed to purchase NFT', { id: toastId });
+                                    } finally {
+                                        setIsBuying(false);
+                                    }
+                                }}
+                                disabled={isBuying}
+                                className={`w-full flex items-center justify-center gap-2 px-6 py-4 rounded-md font-neuebit text-lg transition-all ${isBuying
+                                    ? 'bg-[#C684F6]/20 text-[#F7F7F7]/50 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#C684F6] to-[#97F0E5] hover:opacity-80 text-[#0C0F1D]'
+                                    }`}
+                            >
+                                <DollarSign size={24} />
+                                <span>
+                                    {isBuying
+                                        ? 'PURCHASING...'
+                                        : `BUY NOW FOR ${mistToSUI(nftOnChainData.currentPrice).toFixed(2)} SUI`}
+                                </span>
+                            </button>
+                        )}
+
+                        {/* Mint as NFT Button - Show only to creator */}
+                        {!drop.nft?.isMinted && account && account.address.toLowerCase() === drop.creatorWallet.toLowerCase() && (
                             <div className="space-y-3">
+                                {/* Price Setting */}
+                                <div className="p-4 bg-[#0C0F1D] border-2 border-[#C684F6]/30 rounded-md space-y-2">
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={showPriceInput}
+                                            onChange={(e) => setShowPriceInput(e.target.checked)}
+                                            className="w-4 h-4"
+                                        />
+                                        <span className="text-sm font-neuebit text-[#F7F7F7]">
+                                            List for sale after minting
+                                        </span>
+                                    </label>
+
+                                    {showPriceInput && (
+                                        <div className="pl-6 space-y-2">
+                                            <label className="block text-sm text-[#F7F7F7]/70">
+                                                Base Price (in SUI)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                value={basePrice}
+                                                onChange={(e) => setBasePrice(e.target.value)}
+                                                step="0.1"
+                                                min="0"
+                                                placeholder="1.0"
+                                                className="w-full p-2 bg-[#090e1d] border-2 border-[#C684F6]/30 rounded-md text-[#F7F7F7] focus:outline-none focus:border-[#C684F6]"
+                                            />
+                                            <p className="text-xs text-[#F7F7F7]/50">
+                                                💡 Current hype: {drop.hypeScore.toFixed(1)} → Price will be{' '}
+                                                <span className="text-[#C684F6] font-neuebit">
+                                                    {calculateCurrentPrice(parseFloat(basePrice) || 0, drop.hypeScore).toFixed(2)} SUI
+                                                </span>
+                                                {' '}({((calculateCurrentPrice(1, drop.hypeScore) - 1) * 100).toFixed(0)}% hype bonus!)
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+
                                 <button
                                     onClick={handleMintNFT}
                                     disabled={isMinting || !account}

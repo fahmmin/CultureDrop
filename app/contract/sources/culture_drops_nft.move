@@ -17,6 +17,8 @@ module culture_drops::nft {
     use sui::event;
     use sui::display;
     use sui::package;
+    use sui::coin::{Self, Coin};
+    use sui::sui::SUI;
 
     // -------------------------------------------------------------------------
     // Error Codes
@@ -25,6 +27,9 @@ module culture_drops::nft {
     const E_ALREADY_EVOLVED: u64 = 1;
     const E_INSUFFICIENT_HYPE: u64 = 2;
     const E_INVALID_METADATA: u64 = 3;
+    const E_NOT_FOR_SALE: u64 = 4;
+    const E_INSUFFICIENT_PAYMENT: u64 = 5;
+    const E_ALREADY_LISTED: u64 = 6;
 
     // -------------------------------------------------------------------------
     // Constants
@@ -86,6 +91,12 @@ module culture_drops::nft {
         
         // Ownership
         owner: address,
+        
+        // Marketplace (dynamic pricing)
+        base_price: u64,      // Base price set by creator (in MIST)
+        current_price: u64,   // Current price (base_price * hype_multiplier)
+        for_sale: bool,       // Listing status
+        hype_multiplier: u64, // Multiplier based on hype (1000 = 1.0x)
     }
 
     // -------------------------------------------------------------------------
@@ -109,6 +120,30 @@ module culture_drops::nft {
         old_level: u8,
         new_level: u8,
         hype_score: u64,
+    }
+
+    /// Emitted when NFT is listed for sale
+    public struct NFTListed has copy, drop {
+        nft_id: ID,
+        seller: address,
+        base_price: u64,
+        current_price: u64,
+        hype_multiplier: u64,
+    }
+
+    /// Emitted when NFT is purchased
+    public struct NFTPurchased has copy, drop {
+        nft_id: ID,
+        seller: address,
+        buyer: address,
+        price: u64,
+        hype_score: u64,
+    }
+
+    /// Emitted when NFT is delisted
+    public struct NFTDelisted has copy, drop {
+        nft_id: ID,
+        owner: address,
     }
 
     // -------------------------------------------------------------------------
@@ -143,7 +178,8 @@ module culture_drops::nft {
     // Core Functions
     // -------------------------------------------------------------------------
 
-    /// Mint a new Culture Drop NFT
+    /// Mint a new Culture Drop NFT with optional base price
+    /// IMPORTANT: Only the original drop creator can mint!
     public entry fun mint_drop(
         title: String,
         caption: String,
@@ -157,6 +193,8 @@ module culture_drops::nft {
         hype_score: u64,
         vote_count: u64,
         comment_count: u64,
+        base_price: u64,  // Base price in MIST (0 = not for sale)
+        creator_wallet: address,  // NEW! Drop creator's wallet (verified off-chain)
         ctx: &mut TxContext
     ) {
         // Validate lengths
@@ -168,7 +206,15 @@ module culture_drops::nft {
         assert!(string::length(&image_url) <= MAX_URL_LEN, E_INVALID_METADATA);
 
         let sender = tx_context::sender(ctx);
+        
+        // CRITICAL: Only drop creator can mint
+        assert!(sender == creator_wallet, E_NOT_OWNER);
+        
         let now = tx_context::epoch(ctx);
+
+        // Calculate hype multiplier (higher hype = higher price)
+        let hype_multiplier = calculate_hype_multiplier(hype_score);
+        let current_price = (base_price * hype_multiplier) / 1000;
 
         // Create NFT
         let nft = CultureDropNFT {
@@ -189,6 +235,10 @@ module culture_drops::nft {
             creator: sender,
             minted_at: now,
             owner: sender,
+            base_price,
+            current_price,
+            for_sale: if (base_price > 0) { true } else { false },
+            hype_multiplier,
         };
 
         // Emit event
@@ -232,7 +282,104 @@ module culture_drops::nft {
         });
     }
 
-    /// Transfer NFT to another address
+    /// List NFT for sale or update price
+    public entry fun list_for_sale(
+        nft: &mut CultureDropNFT,
+        base_price: u64,
+        ctx: &mut TxContext
+    ) {
+        let sender = tx_context::sender(ctx);
+        assert!(nft.owner == sender, E_NOT_OWNER);
+
+        nft.base_price = base_price;
+        nft.hype_multiplier = calculate_hype_multiplier(nft.hype_score);
+        nft.current_price = (base_price * nft.hype_multiplier) / 1000;
+        nft.for_sale = true;
+
+        event::emit(NFTListed {
+            nft_id: object::id(nft),
+            seller: sender,
+            base_price,
+            current_price: nft.current_price,
+            hype_multiplier: nft.hype_multiplier,
+        });
+    }
+
+    /// Delist NFT from sale
+    public entry fun delist(
+        nft: &mut CultureDropNFT,
+        ctx: &mut TxContext
+    ) {
+        let sender = tx_context::sender(ctx);
+        assert!(nft.owner == sender, E_NOT_OWNER);
+
+        nft.for_sale = false;
+        nft.base_price = 0;
+        nft.current_price = 0;
+
+        event::emit(NFTDelisted {
+            nft_id: object::id(nft),
+            owner: sender,
+        });
+    }
+
+    /// Buy an NFT (price adjusts based on current hype)
+    public entry fun buy_nft(
+        mut nft: CultureDropNFT,
+        mut payment: Coin<SUI>,
+        ctx: &mut TxContext
+    ) {
+        assert!(nft.for_sale, E_NOT_FOR_SALE);
+        
+        let buyer = tx_context::sender(ctx);
+        let seller = nft.owner;
+        
+        // Recalculate price based on current hype
+        nft.hype_multiplier = calculate_hype_multiplier(nft.hype_score);
+        nft.current_price = (nft.base_price * nft.hype_multiplier) / 1000;
+        
+        let price = nft.current_price;
+        assert!(coin::value(&payment) >= price, E_INSUFFICIENT_PAYMENT);
+
+        // Platform fee: 2.5%
+        let fee = (price * 25) / 1000;
+        let creator_royalty = (price * 50) / 1000; // 5% to original creator
+        
+        // Split payment
+        if (fee > 0) {
+            let fee_coin = coin::split(&mut payment, fee, ctx);
+            // Send fee to creator for now (could be platform wallet)
+            transfer::public_transfer(fee_coin, nft.creator);
+        };
+        
+        if (creator_royalty > 0 && seller != nft.creator) {
+            let royalty_coin = coin::split(&mut payment, creator_royalty, ctx);
+            transfer::public_transfer(royalty_coin, nft.creator);
+        };
+        
+        // Rest to seller
+        transfer::public_transfer(payment, seller);
+
+        // Emit purchase event
+        event::emit(NFTPurchased {
+            nft_id: object::id(&nft),
+            seller,
+            buyer,
+            price,
+            hype_score: nft.hype_score,
+        });
+
+        // Update NFT ownership and delist
+        nft.owner = buyer;
+        nft.for_sale = false;
+        nft.base_price = 0;
+        nft.current_price = 0;
+        
+        // Transfer to buyer
+        transfer::transfer(nft, buyer);
+    }
+
+    /// Transfer NFT to another address (direct transfer, not sale)
     public entry fun transfer_nft(
         nft: CultureDropNFT,
         recipient: address,
@@ -257,6 +404,26 @@ module culture_drops::nft {
             1  // Silver
         } else {
             0  // Bronze
+        }
+    }
+
+    /// Calculate price multiplier based on hype score
+    /// Returns multiplier in basis points (1000 = 1.0x)
+    /// Formula: base_multiplier + (hype_score / 10) * 100
+    /// Example: hype=0 → 1.0x, hype=10 → 1.1x, hype=50 → 1.5x, hype=100 → 2.0x
+    fun calculate_hype_multiplier(hype_score: u64): u64 {
+        // Base multiplier: 1.0x (1000 basis points)
+        let base = 1000;
+        
+        // Add 10% per 10 hype points
+        let bonus = (hype_score / 10) * 100;
+        
+        // Cap at 5.0x (5000 basis points) for hype >= 400
+        let total = base + bonus;
+        if (total > 5000) {
+            5000
+        } else {
+            total
         }
     }
 
@@ -290,6 +457,22 @@ module culture_drops::nft {
 
     public fun get_drop_id(nft: &CultureDropNFT): String {
         nft.drop_id
+    }
+
+    public fun get_base_price(nft: &CultureDropNFT): u64 {
+        nft.base_price
+    }
+
+    public fun get_current_price(nft: &CultureDropNFT): u64 {
+        nft.current_price
+    }
+
+    public fun is_for_sale(nft: &CultureDropNFT): bool {
+        nft.for_sale
+    }
+
+    public fun get_creator(nft: &CultureDropNFT): address {
+        nft.creator
     }
 }
 

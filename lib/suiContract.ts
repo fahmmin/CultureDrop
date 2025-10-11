@@ -5,8 +5,8 @@
 
 import { Transaction } from '@mysten/sui/transactions';
 
-// Culture Drops NFT Contract (Custom - Option A)
-export const CULTURE_DROPS_PACKAGE_ID = '0xb72bcbd7799096601462d0d6fd9c7c726eb4550bfdaa5d7a862e2ef642b8dcbb';
+// Culture Drops NFT Contract (Custom - Option A with Marketplace + Creator-Only Minting)
+export const CULTURE_DROPS_PACKAGE_ID = '0x511b8e55f6072e2cfae0873157cf10d9494c7379e1bbcf2be6dadf6a97a8b128';
 export const CULTURE_DROPS_DISPLAY_ID = '0xb1ed4768680638878cff309663584a89e4265f79441b2a0b6135b2f531c6fb4f';
 export const CULTURE_DROPS_PUBLISHER_ID = '0xd5b968f6e50ac94cd68f37d8a9d48fbc219a4dd0f433d99e3e77217f44e9005a';
 
@@ -29,8 +29,13 @@ export function buildMintDropNFTTransaction(dropData: {
     hypeScore: number;
     voteCount: number;
     commentCount: number;
+    basePrice: number; // Price in SUI (will convert to MIST)
+    creatorWallet: string; // Drop creator's wallet address
 }): Transaction {
     const tx = new Transaction();
+
+    // Convert SUI to MIST (1 SUI = 1,000,000,000 MIST)
+    const basePriceInMist = Math.floor(dropData.basePrice * 1_000_000_000);
 
     // Call culture_drops::nft::mint_drop with all metadata
     tx.moveCall({
@@ -48,7 +53,72 @@ export function buildMintDropNFTTransaction(dropData: {
             tx.pure.u64(Math.floor(dropData.hypeScore)),
             tx.pure.u64(dropData.voteCount),
             tx.pure.u64(dropData.commentCount || 0),
+            tx.pure.u64(basePriceInMist), // Base price in MIST
+            tx.pure.address(dropData.creatorWallet), // Creator wallet address
         ],
+    });
+
+    return tx;
+}
+
+/**
+ * Build transaction to buy an NFT
+ */
+export function buildBuyNFTTransaction(
+    nftObjectId: string,
+    priceInSUI: number
+): Transaction {
+    const tx = new Transaction();
+
+    // Convert SUI to MIST
+    const priceInMist = Math.floor(priceInSUI * 1_000_000_000);
+
+    // Split coin from gas for payment
+    const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(priceInMist)]);
+
+    // Call buy_nft
+    tx.moveCall({
+        target: `${CULTURE_DROPS_PACKAGE_ID}::nft::buy_nft`,
+        arguments: [
+            tx.object(nftObjectId),
+            coin,
+        ],
+    });
+
+    return tx;
+}
+
+/**
+ * Build transaction to list NFT for sale
+ */
+export function buildListNFTTransaction(
+    nftObjectId: string,
+    basePriceInSUI: number
+): Transaction {
+    const tx = new Transaction();
+
+    const basePriceInMist = Math.floor(basePriceInSUI * 1_000_000_000);
+
+    tx.moveCall({
+        target: `${CULTURE_DROPS_PACKAGE_ID}::nft::list_for_sale`,
+        arguments: [
+            tx.object(nftObjectId),
+            tx.pure.u64(basePriceInMist),
+        ],
+    });
+
+    return tx;
+}
+
+/**
+ * Build transaction to delist NFT
+ */
+export function buildDelistNFTTransaction(nftObjectId: string): Transaction {
+    const tx = new Transaction();
+
+    tx.moveCall({
+        target: `${CULTURE_DROPS_PACKAGE_ID}::nft::delist`,
+        arguments: [tx.object(nftObjectId)],
     });
 
     return tx;
@@ -142,11 +212,30 @@ export function getSuiExplorerUrl(objectId: string, type: 'object' | 'txn' = 'ob
 }
 
 /**
- * Format blob ID for contract (max 32 chars)
- * Stores just the blob ID, full URL stored in MongoDB
+ * Calculate current NFT price based on hype
+ * Uses same formula as contract
  */
-export function formatBlobIdForContract(blobId: string): string {
-    // Take first 32 characters of blob ID
-    return blobId.slice(0, 32);
+export function calculateCurrentPrice(basePrice: number, hypeScore: number): number {
+    // Calculate multiplier (1000 = 1.0x)
+    const base = 1000;
+    const bonus = Math.floor(hypeScore / 10) * 100;
+    const multiplier = Math.min(base + bonus, 5000);
+
+    // Apply multiplier
+    return (basePrice * multiplier) / 1000;
+}
+
+/**
+ * Convert MIST to SUI for display
+ */
+export function mistToSUI(mist: number): number {
+    return mist / 1_000_000_000;
+}
+
+/**
+ * Convert SUI to MIST for transactions
+ */
+export function suiToMIST(sui: number): number {
+    return Math.floor(sui * 1_000_000_000);
 }
 
