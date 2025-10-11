@@ -57,7 +57,7 @@ export default function LeaderboardPage() {
                         </h1>
                     </div>
                     <p className="text-[#F7F7F7]/70 max-w-2xl mx-auto">
-                        The highest-ranked culture drops based on hype score. Votes, reviews, and recency all matter.
+                        The highest-ranked culture drops based on community hype score. Votes, reviews, recency, and NFT rewards all contribute to the ranking algorithm.
                     </p>
                 </div>
 
@@ -70,7 +70,7 @@ export default function LeaderboardPage() {
                 ) : drops.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20">
                         <p className="text-[#F7F7F7]/70 text-xl mb-4">No drops yet</p>
-                        <p className="text-[#F7F7F7]/50">Be the first to share a place!</p>
+                        <p className="text-[#F7F7F7]/50">Be the first to share a place and climb the leaderboard!</p>
                     </div>
                 ) : (
                     <div className="space-y-6">

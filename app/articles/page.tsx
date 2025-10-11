@@ -61,7 +61,7 @@ export default function ArticlesPage() {
                         </h1>
                     </div>
                     <p className="text-center text-[#F7F7F7]/70 max-w-2xl mx-auto mb-6">
-                        News, reports, and stories stored on Walrus. Articles can impact hype scores of nearby locations.
+                        News, reports, and stories permanently stored on Walrus blockchain. Articles can impact hype scores of nearby locations with GOOD/BAD/WORSE effects.
                     </p>
 
                     {/* Action Bar */}
@@ -71,8 +71,8 @@ export default function ArticlesPage() {
                             <button
                                 onClick={() => setSortBy('new')}
                                 className={`px-6 py-2 rounded-md font-neuebit transition-all ${sortBy === 'new'
-                                        ? 'bg-[#97F0E5] text-[#0C0F1D]'
-                                        : 'bg-[#97F0E5]/20 text-[#F7F7F7] hover:bg-[#97F0E5]/40'
+                                    ? 'bg-[#97F0E5] text-[#0C0F1D]'
+                                    : 'bg-[#97F0E5]/20 text-[#F7F7F7] hover:bg-[#97F0E5]/40'
                                     }`}
                             >
                                 NEWEST
@@ -80,8 +80,8 @@ export default function ArticlesPage() {
                             <button
                                 onClick={() => setSortBy('popular')}
                                 className={`px-6 py-2 rounded-md font-neuebit transition-all ${sortBy === 'popular'
-                                        ? 'bg-[#C684F6] text-[#0C0F1D]'
-                                        : 'bg-[#C684F6]/20 text-[#F7F7F7] hover:bg-[#C684F6]/40'
+                                    ? 'bg-[#C684F6] text-[#0C0F1D]'
+                                    : 'bg-[#C684F6]/20 text-[#F7F7F7] hover:bg-[#C684F6]/40'
                                     }`}
                             >
                                 POPULAR
@@ -89,8 +89,8 @@ export default function ArticlesPage() {
                             <button
                                 onClick={() => setSortBy('views')}
                                 className={`px-6 py-2 rounded-md font-neuebit transition-all ${sortBy === 'views'
-                                        ? 'bg-[#FFA500] text-[#0C0F1D]'
-                                        : 'bg-[#FFA500]/20 text-[#F7F7F7] hover:bg-[#FFA500]/40'
+                                    ? 'bg-[#FFA500] text-[#0C0F1D]'
+                                    : 'bg-[#FFA500]/20 text-[#F7F7F7] hover:bg-[#FFA500]/40'
                                     }`}
                             >
                                 VIEWS
@@ -119,7 +119,7 @@ export default function ArticlesPage() {
                         <FileText size={64} className="text-[#F7F7F7]/30 mb-4" />
                         <p className="text-[#F7F7F7]/70 text-xl mb-4">No articles yet</p>
                         <p className="text-[#F7F7F7]/50 mb-6">
-                            Be the first to share a story!
+                            Be the first to share a story and impact location hype scores!
                         </p>
                         <Link href="/articles/create">
                             <button className="flex items-center gap-2 px-6 py-3 bg-[#97F0E5] hover:bg-[#97F0E5]/80 text-[#0C0F1D] rounded-md font-neuebit transition-all">

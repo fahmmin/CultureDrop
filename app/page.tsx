@@ -66,7 +66,7 @@ export default function Home() {
             Discover Culture Drops
           </h1>
           <p className="text-center text-[#F7F7F7]/70 max-w-2xl mx-auto mb-6">
-            Explore places shared by the community. Every image is stored on Walrus, every story connects us.
+            Explore amazing places shared by the global community. Every image is permanently stored on Walrus blockchain, every vote is secured by Sui signatures, and every story connects us across the world and sells through NFTs.
           </p>
 
           {/* Search Bar */}
@@ -110,7 +110,7 @@ export default function Home() {
           /* Empty State */
           <div className="flex flex-col items-center justify-center py-20">
             <p className="text-[#F7F7F7]/70 text-xl mb-4">No drops yet</p>
-            <p className="text-[#F7F7F7]/50">Be the first to share a place!</p>
+            <p className="text-[#F7F7F7]/50">Be the first to share a place and earn NFT rewards!</p>
           </div>
         ) : (
           /* Drops Grid */

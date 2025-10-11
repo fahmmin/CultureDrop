@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { WalletConnect } from './WalletConnect';
-import { Home, PlusCircle, Map, Trophy, Globe, Menu, X, Users, MessageCircle, User } from 'lucide-react';
+import { Home, PlusCircle, Map, Trophy, Globe, Menu, X, Users, MessageCircle, User, FileCode } from 'lucide-react';
 import { useState } from 'react';
 import { clsx } from 'clsx';
 
@@ -17,6 +17,7 @@ export function Navigation() {
         { href: '/map', label: 'Map', icon: Map },
         { href: '/top', label: 'Top', icon: Trophy },
         { href: '/articles', label: 'Articles', icon: Globe },
+        { href: '/sites', label: 'Sites', icon: FileCode },
         { href: '/friends', label: 'Friends', icon: Users },
         { href: '/circles', label: 'Circles', icon: Users },
         { href: '/chat', label: 'Chat', icon: MessageCircle },

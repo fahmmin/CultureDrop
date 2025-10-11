@@ -190,7 +190,7 @@ export default function CreateArticlePage() {
                     Create Article
                 </h1>
                 <p className="text-center text-[#F7F7F7]/70 mb-8">
-                    Share news, reports, or stories. Content stored permanently on Walrus.
+                    Share news, reports, or stories permanently stored on Walrus blockchain. Articles can impact hype scores of nearby locations with GOOD/BAD/WORSE effects.
                 </p>
 
                 <form

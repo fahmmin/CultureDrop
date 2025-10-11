@@ -197,7 +197,7 @@ export default function FriendsPage() {
                 <AnimationBackground />
                 <Users size={64} className="text-[#F7F7F7]/30 mb-4" />
                 <p className="text-[#F7F7F7]/70 text-xl">
-                    Connect your wallet to manage friends
+                    Connect your Sui wallet to manage friends and start secure conversations
                 </p>
             </div>
         );
@@ -229,7 +229,7 @@ export default function FriendsPage() {
                 <div className="mb-8 p-6 bg-[#0C0F1D] border-2 border-[#97F0E5]/30 rounded-lg">
                     <h2 className="font-mondwest text-xl mb-4 flex items-center gap-2">
                         <UserPlus size={24} className="text-[#97F0E5]" />
-                        Add Friend
+                        Add Friend (Sui Wallet)
                     </h2>
                     <form onSubmit={handleSendRequest} className="flex gap-4">
                         <input
@@ -243,8 +243,8 @@ export default function FriendsPage() {
                             type="submit"
                             disabled={isSending}
                             className={`px-6 py-3 rounded-md font-neuebit transition-all ${isSending
-                                    ? 'bg-[#97F0E5]/20 text-[#F7F7F7]/50 cursor-not-allowed'
-                                    : 'bg-[#97F0E5] hover:bg-[#97F0E5]/80 text-[#0C0F1D]'
+                                ? 'bg-[#97F0E5]/20 text-[#F7F7F7]/50 cursor-not-allowed'
+                                : 'bg-[#97F0E5] hover:bg-[#97F0E5]/80 text-[#0C0F1D]'
                                 }`}
                         >
                             {isSending ? 'SENDING...' : 'SEND REQUEST'}
@@ -325,7 +325,7 @@ export default function FriendsPage() {
                     </h2>
                     {friends.length === 0 ? (
                         <div className="text-center py-12 text-[#F7F7F7]/50">
-                            No friends yet. Send a request to start!
+                            No friends yet. Send a request to start secure wallet-to-wallet conversations!
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -79,7 +79,7 @@ export default function MapPage() {
                         World Map
                     </h1>
                     <p className="text-[#F7F7F7]/70">
-                        Explore culture drops from around the world
+                        Explore culture drops from around the world. Every marker represents a place permanently stored on Walrus blockchain by our global community.
                     </p>
                 </div>
 
@@ -140,7 +140,7 @@ export default function MapPage() {
                 )}
 
                 <div className="mt-4 text-center text-sm text-[#F7F7F7]/50">
-                    {markers.length} drops on the map
+                    {markers.length} culture drops permanently stored on Walrus blockchain
                 </div>
             </main>
         </div>

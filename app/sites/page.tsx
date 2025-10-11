@@ -140,7 +140,7 @@ export default function SitesPage() {
                         </h1>
                     </div>
                     <p className="text-[#F7F7F7]/70 max-w-2xl mx-auto">
-                        Publish HTML/JSON content as Walrus blobs. Your content is stored permanently on Walrus.
+                        Publish HTML/JSON content as Walrus blobs. Your content is stored permanently on Walrus blockchain, secured by Sui signatures, and accessible forever.
                     </p>
                 </div>
 
@@ -149,7 +149,7 @@ export default function SitesPage() {
                     <div className="bg-[#0C0F1D] border-2 border-[#97F0E5]/30 rounded-lg p-6">
                         <h2 className="font-mondwest text-2xl mb-4 flex items-center gap-2">
                             <FileCode size={24} className="text-[#97F0E5]" />
-                            Publish New Site
+                            Publish to Walrus
                         </h2>
 
                         <form onSubmit={handlePublish} className="space-y-4">
@@ -181,7 +181,7 @@ export default function SitesPage() {
 
                             <div>
                                 <label className="block text-sm font-neuebit text-[#F7F7F7]/70 mb-2">
-                                    HTML/JSON Content *
+                                    HTML/JSON Content * (Permanent Walrus Storage)
                                 </label>
                                 <textarea
                                     value={content}
@@ -196,8 +196,8 @@ export default function SitesPage() {
                                 type="submit"
                                 disabled={isSubmitting || !account}
                                 className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-md font-neuebit transition-all ${isSubmitting || !account
-                                        ? 'bg-[#97F0E5]/20 text-[#F7F7F7]/50 cursor-not-allowed'
-                                        : 'bg-[#97F0E5] hover:bg-[#97F0E5]/80 text-[#0C0F1D]'
+                                    ? 'bg-[#97F0E5]/20 text-[#F7F7F7]/50 cursor-not-allowed'
+                                    : 'bg-[#97F0E5] hover:bg-[#97F0E5]/80 text-[#0C0F1D]'
                                     }`}
                             >
                                 <Send size={18} />
@@ -224,7 +224,7 @@ export default function SitesPage() {
                         ) : sites.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-20 bg-[#0C0F1D] border-2 border-[#97F0E5]/30 rounded-lg">
                                 <Globe size={48} className="text-[#F7F7F7]/30 mb-4" />
-                                <p className="text-[#F7F7F7]/50">No sites published yet</p>
+                                <p className="text-[#F7F7F7]/50">No sites published to Walrus yet</p>
                             </div>
                         ) : (
                             <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">

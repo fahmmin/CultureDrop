@@ -121,14 +121,14 @@ export default function CreatePage() {
                     Create a Culture Drop
                 </h1>
                 <p className="text-center text-[#F7F7F7]/70 mb-8">
-                    Share your favorite place with the world. Images are stored on Walrus forever.
+                    Share your favorite place with the world. Images are permanently stored on Walrus blockchain, secured by Sui signatures, and may earn you NFT rewards.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-6 bg-[#0C0F1D] border-2 border-[#97F0E5]/30 rounded-lg p-6">
                     {/* Image Upload */}
                     <div>
                         <label className="block text-sm font-neuebit text-[#F7F7F7]/70 mb-2">
-                            Place Image *
+                            Place Image * (Stored on Walrus)
                         </label>
                         <div className="w-full p-2 bg-[#090e1d] border-2 border-[#97F0E5]/30 rounded-md">
                             <div className="relative">
@@ -163,7 +163,7 @@ export default function CreatePage() {
                                         <div className="flex flex-col items-center gap-2">
                                             <ImageUp size={48} className="text-[#97F0E5]" />
                                             <p className="text-[#F7F7F7]">Click or drag to upload</p>
-                                            <p className="text-sm text-[#F7F7F7]/50">Max 10 MiB</p>
+                                            <p className="text-sm text-[#F7F7F7]/50">Max 10 MiB • Permanent Walrus storage</p>
                                         </div>
                                     )}
                                 </div>
