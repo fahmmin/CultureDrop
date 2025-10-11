@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { AnimationBackground } from "@/components/AnimationBackground";
 import { DropCard } from '@/components/DropCard';
+import { SearchBar } from '@/components/SearchBar';
 import { Loader2 } from 'lucide-react';
 
 interface CultureDrop {
@@ -24,12 +25,18 @@ export default function Home() {
   const [drops, setDrops] = useState<CultureDrop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [sortBy, setSortBy] = useState<'new' | 'hype'>('new');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const fetchDrops = async () => {
       setIsLoading(true);
       try {
-        const response = await fetch(`/api/drops?sort=${sortBy}`);
+        let response;
+        if (searchQuery.trim()) {
+          response = await fetch(`/api/drops/search?q=${encodeURIComponent(searchQuery)}`);
+        } else {
+          response = await fetch(`/api/drops?sort=${sortBy}`);
+        }
         const data = await response.json();
         if (data.ok) {
           setDrops(data.data);
@@ -42,7 +49,11 @@ export default function Home() {
     };
 
     fetchDrops();
-  }, [sortBy]);
+  }, [sortBy, searchQuery]);
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+  };
 
   return (
     <div className="flex flex-col items-center w-full min-h-[600px] font-montreal">
@@ -57,6 +68,14 @@ export default function Home() {
           <p className="text-center text-[#F7F7F7]/70 max-w-2xl mx-auto mb-6">
             Explore places shared by the community. Every image is stored on Walrus, every story connects us.
           </p>
+
+          {/* Search Bar */}
+          <div className="flex justify-center mb-6">
+            <SearchBar
+              onSearch={handleSearch}
+              placeholder="Search by city, country, or title..."
+            />
+          </div>
 
           {/* Sort Controls */}
           <div className="flex justify-center gap-4">

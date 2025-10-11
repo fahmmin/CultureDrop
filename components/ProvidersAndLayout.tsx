@@ -1,4 +1,3 @@
-import { Footer } from "@/components/footer";
 import { SuiProvider } from "@/components/SuiProvider";
 import { Navigation } from "@/components/Navigation";
 
@@ -35,7 +34,6 @@ export function ProvidersAndLayout(props: ProvidersAndLayoutProps) {
             {children}
           </div>
         </div>
-        <Footer />
       </div>
     </SuiProvider>
   )

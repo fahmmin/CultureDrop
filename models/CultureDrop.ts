@@ -27,6 +27,14 @@ const CultureDropSchema = new Schema({
     media: { type: BlobPointer, required: true }, // Image blob
     metadata: { type: BlobPointer, required: false }, // Optional JSON blob
 
+    // Privacy settings
+    visibility: {
+        type: String,
+        enum: ['public', 'friends', 'circle'],
+        default: 'public',
+    },
+    allowedCircles: [{ type: String }], // Circle IDs that can view this drop
+
     // Engagement metrics
     hypeScore: { type: Number, default: 0, index: true },
     voteCount: { type: Number, default: 0 },
